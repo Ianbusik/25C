@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Back to school 2025 EdgeEX Showcase</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.6.0/p5.min.js"></script>
+  <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.6.2/dist/dotlottie-wc.js" type="module"></script>
+  <style>
+    :root{
+      --p1:20% 30%;
+      --p2:40% 60%;
+      --p3:70% 20%;
+      --p4:90% 85%;
+      --c1:#006AFF;
+      --c2:#00D1FF;
+      --c3:#8E7CFF;
+      --accent:#006AFF;
+      --page-start:#B2B6E0;
+      --page-end:#77AEE7;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+
+    body{
+      font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      background:linear-gradient(180deg,var(--page-start),var(--page-end));
+      transition:background 420ms ease;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      color:#000;
+    }
+
+    .carousel-container{
+      position:relative;
+      width:100%;
+      max-width:1200px;
+      background:rgba(255,255,255,.15);
+      backdrop-filter:blur(20px) saturate(180%);
+      -webkit-backdrop-filter:blur(20px) saturate(180%);
+      border:1px solid rgba(255,255,255,.4);
+      border-radius:16px;
+      box-shadow:0 10px 30px rgba(0,0,0,.1);
+      padding:80px 32px 100px 32px;
+      overflow:visible;
+    }
+
+    .carousel-title{position:absolute;top:20px;left:20px}
+    .carousel-title .title{font-size:24px;font-weight:700;line-height:1.2}
+    .carousel-title .subtitle{font-size:16px;margin-top:4px;font-weight:500}
+
+    .carousel-wrapper{
+      overflow:visible;
+      position:relative;
+    }
+
+    #carousel{
+      display:flex;
+      overflow-x:auto;
+      overflow-y:visible;
+      gap:24px;
+      padding:20px 12px 20px 4px;
+      height:480px; /* taller wrapper to fit taller cards */
+      scrollbar-width:none;
+      position:relative;
+      overscroll-behavior-x:contain;
+      -webkit-overflow-scrolling:touch;
+      will-change:scroll-position;
+      scroll-snap-type:x mandatory;
+      scroll-padding:0 50%;
+    }
+    #carousel::-webkit-scrollbar{display:none}
+
+    .carousel-card{
+      flex:0 0 260px;
+      height:380px; /* taller cards */
+      background:#fff;
+      border-radius:24px;
+      border:1px solid rgba(0,0,0,.08);
+      box-shadow:
+        0 1px 1px rgba(0,0,0,.08),
+        0 16px 40px rgba(0,0,0,.12);
+      position:relative;
+      overflow:hidden;
+      transition:transform .18s ease, box-shadow .18s ease, outline-color .18s ease;
+      cursor:pointer;
+      will-change:transform,box-shadow;
+      transform:translateZ(0);
+      content-visibility:auto;
+      scroll-snap-align:center;
+      outline:0;
+    }
+
+    .carousel-card::after{
+      content:"";
+      position:absolute;inset:0;
+      background:rgba(255,255,255,.02);
+      opacity:1;
+      pointer-events:none;
+      border-radius:24px;
+      z-index:1;
+      transition:opacity .25s ease;
+    }
+
+    .carousel-card:hover{
+      transform:translateY(-2px);
+      box-shadow:
+        0 3px 6px rgba(0,0,0,.10),
+        0 22px 48px rgba(0,0,0,.16);
+      z-index:2;
+    }
+
+    .carousel-card:focus-visible{
+      box-shadow:
+        0 0 0 2px var(--accent),
+        0 18px 48px rgba(0,0,0,.18);
+    }
+
+    .carousel-card canvas{
+      position:absolute;top:0;left:0;width:100%!important;height:100%!important;border-radius:24px
+    }
+
+    .scrim{
+      position:absolute;left:0;right:0;height:76px;z-index:2;pointer-events:none
+    }
+    .scrim.top{top:0;background:linear-gradient(to bottom,rgba(255,255,255,.75),rgba(255,255,255,0))}
+    .scrim.bottom{bottom:0;background:linear-gradient(to top,rgba(255,255,255,.75),rgba(255,255,255,0))}
+
+    #card1,#card2,#card3{background:transparent}
+
+    .carousel-card .gradient{
+      position:absolute;inset:-20%;pointer-events:none;will-change:transform,opacity,background-position;transform:translateZ(0);
+      background:
+        radial-gradient(circle at var(--p1), #ff5e41 0%, transparent 55%),
+        radial-gradient(circle at var(--p2), #ff4f7d 0%, transparent 55%),
+        radial-gradient(circle at var(--p3), #7042ff 0%, transparent 55%),
+        radial-gradient(circle at var(--p4), #ffaa34 0%, transparent 55%);
+      mix-blend-mode:screen;filter:blur(80px) contrast(130%);
+      transition:background-position 8s cubic-bezier(.6,0,.4,1), transform .2s ease;
+      z-index:0;
+    }
+
+    .card-label{
+      position:absolute;left:50%;transform:translateX(-50%);
+      background:#fff;color:#000;border-radius:12px;padding:8px 14px;
+      font-size:13px;font-weight:600;letter-spacing:.01em;
+      border:1px solid rgba(0,0,0,.06);
+      box-shadow:0 4px 16px rgba(0,0,0,.12);
+      z-index:4;pointer-events:none;white-space:nowrap
+    }
+    .card-label.top{top:16px}
+    .card-label.bottom{
+      bottom:12px;font-weight:500;font-size:14px;
+      white-space:normal;line-height:1.35;text-align:center;
+      width:calc(100% - 20px);max-width:calc(100% - 20px);
+      padding:10px 14px;border-radius:12px
+    }
+
+    .card-effect{position:absolute;inset:0;z-index:1;border-radius:inherit;overflow:hidden}
+    .card-effect .gradient-bg{position:absolute;inset:-25%;border-radius:50%;pointer-events:none}
+    .card-effect .gradient-bg::before,
+    .card-effect .gradient-bg::after{content:"";position:absolute;inset:-25%;border-radius:50%}
+    .card-effect .gradient-bg::before{
+      background:conic-gradient(from 0deg at 50% 50%,var(--c1) 0deg,var(--c2) 120deg,var(--c3) 240deg,var(--c1) 360deg);
+      animation:spin 40s linear infinite;
+      filter:blur(140px) contrast(1.1) brightness(1.1)
+    }
+    .card-effect .gradient-bg::after{
+      background:radial-gradient(circle at center,rgba(255,255,255,.25) 0%,transparent 70%);
+      filter:blur(80px)
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .card-effect canvas{position:absolute;inset:0;pointer-events:none}
+    .card-effect dotlottie-wc{position:relative;z-index:2;width:220px;height:220px;margin:auto;top:50%;transform:translateY(-50%)}
+
+    #card4{background:#006aff;}
+    #card4 .gradient-bg{display:none}
+
+    #card5{background:#014421;}
+    #card5 .gradient-bg{display:none}
+    #card5 dotlottie-wc{width:110px;height:110px;}
+
+    #card6{background:linear-gradient(135deg,#3b1364 0%,#2155ff 100%);}
+    #card6 .card-effect{display:none}
+
+    /* instruction text between cards and slider */
+    .scroll-instruction{
+      position:absolute;
+      left:32px;right:32px;
+      bottom:54px;
+      text-align:center;
+      font-size:14px;
+      font-weight:600;
+      color:#0a3ea9;
+      opacity:1;
+      transition:opacity .25s ease;
+      pointer-events:none;
+      user-select:none;
+    }
+    .scroll-instruction.hidden{opacity:0}
+
+    .progress-wrap{
+      position:absolute;left:32px;right:32px;bottom:16px;height:28px;display:flex;align-items:center;gap:12px
+    }
+
+    /* slider replaces progress and View all */
+    .scrubber{
+      -webkit-appearance:none;
+      appearance:none;
+      width:100%;
+      height:28px;
+      background:transparent;
+      cursor:grab;
+      touch-action:none;
+    }
+    .scrubber:active{cursor:grabbing}
+    .scrubber:focus-visible{outline:none;box-shadow:0 0 0 2px var(--accent)}
+
+    /* WebKit track + thumb */
+    .scrubber::-webkit-slider-runnable-track{
+      height:6px;border-radius:999px;background:rgba(0,0,0,.08)
+    }
+    .scrubber::-webkit-slider-thumb{
+      -webkit-appearance:none;
+      width:18px;height:18px;border-radius:50%;
+      background:#fff;border:1px solid rgba(0,0,0,.14);
+      box-shadow:0 2px 6px rgba(0,0,0,.2);
+      margin-top:-6px;
+      animation:pulse 2s ease-out infinite;
+    }
+    /* Firefox track + thumb */
+    .scrubber::-moz-range-track{
+      height:6px;border-radius:999px;background:rgba(0,0,0,.08)
+    }
+    .scrubber::-moz-range-thumb{
+      width:18px;height:18px;border-radius:50%;
+      background:#fff;border:1px solid rgba(0,0,0,.14);
+      box-shadow:0 2px 6px rgba(0,0,0,.2);
+      animation:pulse 2s ease-out infinite;
+    }
+
+    /* pulsating blue circle around the slider thumb */
+    @keyframes pulse{
+      0%   { box-shadow:0 0 0 0 rgba(0,106,255,.55), 0 2px 6px rgba(0,0,0,.2); }
+      70%  { box-shadow:0 0 0 14px rgba(0,106,255,0), 0 2px 6px rgba(0,0,0,.2); }
+      100% { box-shadow:0 0 0 0 rgba(0,106,255,0), 0 2px 6px rgba(0,0,0,.2); }
+    }
+
+    @media (max-width: 900px){
+      .carousel-container{padding:72px 20px 96px}
+      .scroll-instruction{left:20px;right:20px;bottom:52px}
+      .progress-wrap{left:20px;right:20px}
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .carousel-card:hover{transform:none;box-shadow:0 1px 1px rgba(0,0,0,.08),0 16px 40px rgba(0,0,0,.12)}
+      .card-effect .gradient-bg::before{animation:none}
+      .scrubber::-webkit-slider-thumb,
+      .scrubber::-moz-range-thumb{animation:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="carousel-container" aria-label="Back to school 2025 EdgeEX Showcase">
+    <div class="carousel-title">
+      <div class="title">Back to school 2025 EdgeEX Showcase</div>
+      <div class="subtitle">New Features New Semester</div>
+    </div>
+
+    <div class="carousel-wrapper">
+      <div id="carousel" role="listbox" aria-label="Feature cards">
+        <div class="carousel-card busy" id="card1" role="button" aria-roledescription="card"></div>
+        <div class="carousel-card busy" id="card2" role="button" aria-roledescription="card"></div>
+        <div class="carousel-card busy" id="card3" role="button" aria-roledescription="card"><div class="gradient"></div></div>
+
+        <div class="carousel-card" id="card4" role="button" aria-roledescription="card">
+          <div class="card-effect">
+            <div class="gradient-bg"></div>
+            <dotlottie-wc src="https://lottie.host/3f4f1282-7f8e-435c-a7d5-051da9094590/8P8Nnp8f7g.lottie" speed="1" loop></dotlottie-wc>
+          </div>
+        </div>
+
+        <div class="carousel-card" id="card5" role="button" aria-roledescription="card">
+          <div class="card-effect">
+            <div class="gradient-bg"></div>
+            <canvas class="binary"></canvas>
+            <dotlottie-wc src="https://lottie.host/06dce160-87d4-4edb-8ad7-ed2de05c85e0/Q7vJNDSWDX.lottie" speed="1" loop></dotlottie-wc>
+          </div>
+        </div>
+
+        <div class="carousel-card" id="card6" role="button" aria-roledescription="card"></div>
+      </div>
+    </div>
+
+    <div class="scroll-instruction" id="scroll-instruction">Scroll to view more.</div>
+
+    <div class="progress-wrap">
+      <input type="range" class="scrubber" id="carousel-scrubber" aria-label="Scroll carousel" aria-controls="carousel" min="0" max="100" step="0.1" value="0">
+    </div>
+  </div>
+
+  <script>
+    const carousel = document.getElementById('carousel');
+    const scrubber = document.getElementById('carousel-scrubber');
+    const instruction = document.getElementById('scroll-instruction');
+    const grad = document.querySelector('#card3 .gradient');
+
+    let animId=0,current=0,target=0;
+    let rect=carousel.getBoundingClientRect();
+    const MAX=22;
+    const EDGE_DEFAULT=100;
+
+    function raf(){
+      current += (target - current) * 0.18;
+      if (Math.abs(current) < 0.01 && Math.abs(target) < 0.01){ animId=0; return; }
+      carousel.scrollLeft += current;
+      animId = requestAnimationFrame(raf);
+    }
+    function setTarget(clientX){
+      const x = clientX - rect.left, w = rect.width, edge = Math.min(EDGE_DEFAULT, w*0.12);
+      let t = 0;
+      if (x < edge) t = -Math.pow((edge - x)/edge, 1.5);
+      else if (w - x < edge) t = Math.pow((edge - (w - x))/edge, 1.5);
+      target = t * MAX;
+      if (!animId) animId = requestAnimationFrame(raf);
+    }
+    window.addEventListener('resize', ()=>{rect=carousel.getBoundingClientRect()},{passive:true});
+    carousel.addEventListener('mouseenter', ()=>{rect=carousel.getBoundingClientRect()},{passive:true});
+    carousel.addEventListener('mousemove', e=>setTarget(e.clientX), {passive:true});
+    carousel.addEventListener('mouseleave', ()=>{target=0}, {passive:true});
+    carousel.addEventListener('wheel', e=>{
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)){
+        e.preventDefault();
+        target += e.deltaY * 0.15;
+        if (!animId) animId = requestAnimationFrame(raf);
+      }
+    }, {passive:false});
+
+    /* show/hide scroll instruction */
+    function updateInstructionVisibility(){
+      if (!instruction) return;
+      const nearStart = carousel.scrollLeft <= 4;
+      instruction.classList.toggle('hidden', !nearStart);
+    }
+    carousel.addEventListener('scroll', updateInstructionVisibility, {passive:true});
+    scrubber.addEventListener('input', ()=> instruction.classList.add('hidden'));
+    window.addEventListener('load', updateInstructionVisibility);
+
+    /* slider sync */
+    let isScrubbing=false;
+    function maxScroll(){ return Math.max(0, carousel.scrollWidth - carousel.clientWidth); }
+    function syncScrubberFromScroll(){
+      if(isScrubbing) return;
+      const m = maxScroll();
+      const p = m>0 ? (carousel.scrollLeft / m) : 0;
+      scrubber.value = (p*100).toFixed(2);
+    }
+    function scrollFromScrubber(){
+      const m = maxScroll();
+      const p = Math.min(1, Math.max(0, parseFloat(scrubber.value)/100));
+      carousel.scrollLeft = m * p;
+    }
+    carousel.addEventListener('scroll', syncScrubberFromScroll, {passive:true});
+    scrubber.addEventListener('input', scrollFromScrubber);
+    scrubber.addEventListener('pointerdown', ()=>{ isScrubbing=true; });
+    window.addEventListener('pointerup', ()=>{ isScrubbing=false; });
+    window.addEventListener('pointercancel', ()=>{ isScrubbing=false; });
+    syncScrubberFromScroll();
+
+    /* dynamic background and accents */
+    const bgPalette = [
+      ['#B2B6E0','#77AEE7'], // card 1
+      ['#E9EEFF','#9ECFF7'], // card 2
+      ['#8282FF','#B2B6E0'], // card 3
+      ['#B2B6E0','#77AEE7'], // card 4
+      ['#E9EEFF','#9ECFF7'], // card 5
+      ['#8282FF','#B2B6E0']  // card 6
+    ];
+    const accentPalette = ['#1A53C0','#FF4F7D','#7042FF','#006AFF','#00A86B','#2155FF'];
+
+    function nearestIndex(){
+      const center = carousel.scrollLeft + carousel.clientWidth/2;
+      const cards = document.querySelectorAll('.carousel-card');
+      let idx=0, best=Infinity;
+      cards.forEach((card,i)=>{
+        const c = card.offsetLeft + card.offsetWidth/2;
+        const d = Math.abs(center - c);
+        if(d<best){best=d;idx=i;}
+      });
+      return idx;
+    }
+
+    function applyActiveDecor(){
+      const idx = nearestIndex();
+
+      /* page gradient */
+      const [s,e]=bgPalette[idx]||bgPalette[0];
+      document.documentElement.style.setProperty('--page-start', s);
+      document.documentElement.style.setProperty('--page-end', e);
+
+      /* per-card accent */
+      const cards = document.querySelectorAll('.carousel-card');
+      cards.forEach((c,i)=>c.style.setProperty('--accent', accentPalette[i] || '#006AFF'));
+
+      /* tiny parallax for card 3 gradient */
+      if(grad){
+        const card = document.getElementById('card3');
+        const cx = (card.offsetLeft + card.clientWidth/2) - (carousel.scrollLeft + carousel.clientWidth/2);
+        grad.style.transform = `translate3d(${cx*0.02}px,0,0)`;
+      }
+    }
+    carousel.addEventListener('scroll', applyActiveDecor, {passive:true});
+    window.addEventListener('load', applyActiveDecor);
+
+    /* p5 sketches sized to card dimensions */
+    function sizeFor(id){
+      const el=document.getElementById(id);
+      return {w: el.clientWidth || 260, h: el.clientHeight || 380};
+    }
+
+    const p5Ids=['card1','card2'];
+    const sketches=[];
+    const observers=[];
+
+    function attachLoopControl(p, rootEl){
+      const io=new IntersectionObserver(([entry])=>{
+        if(entry.isIntersecting) p.loop(); else p.noLoop();
+      }, {root:carousel, threshold:0.06});
+      io.observe(rootEl);
+      observers.push(io);
+    }
+
+    sketches.push(p=>{
+      let cols=['#f71735','#f7d002','#1A53C0'],rings=[],cx,cy,rootId='card1';
+      p.setup=()=>{
+        const sz=sizeFor(rootId);
+        p.createCanvas(sz.w,sz.h).parent(rootId);
+        p.pixelDensity(1);p.frameRate(45);p.rectMode(p.CENTER);p.colorMode(p.HSB,360,100,100,100);
+        cx=p.width/2;cy=p.height/2;init();
+      }
+      p.windowResized=()=>{
+        const sz=sizeFor(rootId);
+        p.resizeCanvas(sz.w,sz.h);
+        cx=p.width/2;cy=p.height/2;init();
+      }
+      p.draw=()=>{p.background('#000');rings.forEach(r=>r.run());if(p.frameCount%240===0)init();}
+      function init(){rings=[];const cnt=8,area=p.width*1.1,cell=area/cnt,w=cell*.25;
+        for(let y=0;y<cnt;y++){for(let x=0;x<cnt;x++){const px=x*cell+cell/2+(p.width-area)/2,py=y*cell+cell/2+(p.height-area)/2;
+          const d=p.dist(px,py,cx,cy),t=p.map(d,0,p.sqrt(p.sq(p.width/2)+p.sq(p.height/2)),0,-80);rings.push(new Shape(px,py,w,t));}}}
+      function ease(t){return t<.5?8*t*t*t*t:1-Math.pow(-2*t+2,4)/2}
+      class Shape{constructor(x,y,d,t){Object.assign(this,{x,y,r:d/2,s0:1,s1:2,scale:1,freq0:0,freq1:6,xd0:1,xd1:p.int(p.random(2,12)),yd0:1});
+        this.yd1=this.xd1+p.random([-1,1]);this.a0=p.random(p.TAU);this.a1=this.a0+p.random(-1,1)*p.TAU;this.timer=t;
+        this.p1=90;this.p2=this.p1;this.p3=this.p2+90;this.c1=p.color('#fff');this.c2=p.color(p.random(cols));this.col=this.c1;}
+        show(){p.push();p.translate(this.x,this.y);p.rotate(this.ang);p.noFill();p.stroke(this.col);p.strokeWeight(p.width*.003);
+          p.beginShape();for(let a=0;a<p.TAU;a+=p.TAU/360){const vr=this.r*(this.scale+p.sin(a*this.freq));p.vertex(vr*p.cos(a*this.xd),vr*p.sin(a*this.yd));}
+          p.endShape();p.pop();}
+        update(){this.timer++;if(this.timer<this.p1){const n=p.norm(this.timer,0,this.p1-1),e=ease(n);
+            this.scale=p.lerp(this.s0,this.s1,e);this.freq=p.lerp(this.freq0,this.freq1,e);this.xd=p.lerp(this.xd0,this.xd1,e);
+            this.yd=p.lerp(this.yd0,this.yd1,e);this.ang=p.lerp(this.a0,this.a1,e);this.col=p.lerpColor(this.c1,this.c2,e);}
+          else if(this.timer<this.p3){const n=p.norm(this.timer,this.p2,this.p3-1),e=ease(n);
+            this.scale=p.lerp(this.s1,this.s0,e);this.freq=p.lerp(this.freq1,this.freq0,e);this.xd=p.lerp(this.xd1,this.xd0,e);
+            this.yd=p.lerp(this.yd1,this.yd0,e);this.ang=p.lerp(this.a1,this.a0,e);this.col=p.lerpColor(this.c2,this.c1,e);}}
+        run(){this.show();this.update();}}
+    });
+
+    sketches.push(p=>{
+      let colors=['#e6302b','#232323','#36ad63','#ffffff','#f654a9','#2B50AA'],walkers=[],rootId='card2';
+      p.setup=()=>{
+        const sz=sizeFor(rootId);
+        p.createCanvas(sz.w,sz.h).parent(rootId);
+        p.pixelDensity(1);p.frameRate(45);p.rectMode(p.CENTER);p.colorMode(p.HSB,360,100,100,100);
+        for(let i=0;i<36;i++){let d=p.width*p.random(.08,.3),x=p.random(d/2,p.width-d/2),y=p.random(d/2,p.height-d/2),clr=colors[i%colors.length];
+          walkers.push(new Walker(x,y,d,clr));}
+      }
+      p.windowResized=()=>{
+        const sz=sizeFor(rootId);
+        p.resizeCanvas(sz.w,sz.h);
+      }
+      p.draw=()=>{p.background('#fbd400');p.noStroke();p.fill(0,50);for(let w of walkers){p.push();p.translate(w.x+5,w.y+5);p.rotate(w.ang);
+        p.ellipse(0,0,w.ellipseW,w.ellipseH);p.pop();}for(let w of walkers)w.run();
+        for(let i=0;i<walkers.length;i++){for(let j=i+1;j<walkers.length;j++){let c1=walkers[i],c2=walkers[j];
+          let dx=c2.x-c1.x,dy=c2.y-c1.y,dist=p.sqrt(dx*dx+dy*dy),minD=c1.d+c2.d;if(dist<minD&&dist>0){let f=(minD-dist)*.003,nx=dx/dist,ny=dy/dist;
+            c1.vx-=f*nx;c1.vy-=f*ny;c2.vx+=f*nx;c2.vy+=f*ny;}}}}
+      class Walker{constructor(x,y,d,clr){this.x=x;this.y=y;this.d=d;this.ang=0;this.pp=[p.createVector(x,y)];
+        this.vx=p.random(-1,1)*p.width*.005;this.vy=p.random(-1,1)*p.width*.005;this.maxLength=5;this.maxSpeed=p.width*.005;
+        this.ellipseH=d;this.ellipseW=d;this.clr=clr;}
+        show(){p.noStroke();p.push();p.translate(this.x,this.y);p.rotate(this.ang);p.fill(this.clr);p.ellipse(0,0,this.ellipseW,this.ellipseH);p.pop();}
+        move(){if(this.pp.length>1)this.ang=p.atan2(this.y-this.pp[this.pp.length-1].y,this.x-this.pp[this.pp.length-1].x);
+          if(this.pp.length<this.maxLength)this.pp.push(p.createVector(this.x,this.y));else this.pp.splice(0,1);
+          let r=this.d/2,t=this.d*2,wf=.001;
+          let l=this.x-r;if(l<t)this.vx+=(t-l)*wf;let rt=(p.width-r)-this.x;if(rt<t)this.vx-=(t-rt)*wf;
+          let tp=this.y-r;if(tp<t)this.vy+=(t-tp)*wf;let bt=(p.height-r)-this.y;if(bt<t)this.vy-=(t-bt)*wf;
+          this.vx=p.constrain(this.vx,-this.maxSpeed,this.maxSpeed);this.vy=p.constrain(this.vy,-this.maxSpeed,this.maxSpeed);
+          this.x+=this.vx;this.y+=this.vy;
+          this.ellipseH=p.map(p.max(p.abs(this.vx),p.abs(this.vy)),0,this.maxSpeed,this.d,this.d*.75);
+          this.ellipseW=p.map(p.max(p.abs(this.vx),p.abs(this.vy)),0,this.maxSpeed,this.d,this.d*1.25);}
+        run(){this.show();this.move();}}
+    });
+
+    const p5Instances = p5Ids.map((id,idx)=>new p5(sketches[idx],id));
+    attachLoopControl(p5Instances[0], document.getElementById('card1'));
+    attachLoopControl(p5Instances[1], document.getElementById('card2'));
+    document.addEventListener('visibilitychange', ()=>{
+      const fn = document.hidden ? 'noLoop' : 'loop';
+      p5Instances.forEach(p=>p && p[fn] && p[fn]());
+    });
+
+    /* card 3 gradient shuffle */
+    const gradEl = grad;
+    function randPos(){return Math.floor(Math.random()*100)+'%'}
+    function shuffle(){ if(!gradEl) return; ['p1','p2','p3','p4'].forEach(v=>gradEl.style.setProperty('--'+v,randPos()+' '+randPos())); }
+    if(gradEl){ shuffle(); setInterval(shuffle,8000); }
+
+    /* titles, descriptions, aria */
+    const cardCopy = {
+      card1: { title: 'Math Tools',               description: 'Scratchpad, graphing, and show work checks built in.' },
+      card2: { title: 'Language Supports',        description: 'On page translation and read aloud for every learner.' },
+      card3: { title: 'EdgeEX Refresh',           description: 'Faster performance, simpler navigation, cleaner look.' },
+      card4: { title: 'Lex AI',                   description: 'Just-in-time help that explains, rephrases, and guides.' },
+      card5: { title: 'Science Labs',             description: 'Guided simulations with data capture and auto grading.' },
+      card6: { title: 'Insights & Gradebook',     description: 'Real-time mastery tracking by standard with quick actions.' }
+    };
+
+    Object.keys(cardCopy).forEach((id,idx)=>{
+      const card = document.getElementById(id);
+      if(!card) return;
+
+      if(card.classList.contains('busy')){
+        const sTop=document.createElement('div'); sTop.className='scrim top';
+        const sBot=document.createElement('div'); sBot.className='scrim bottom';
+        card.appendChild(sTop); card.appendChild(sBot);
+      }
+
+      const top=document.createElement('div');
+      top.className='card-label top';
+      top.textContent=cardCopy[id].title;
+
+      const bottom=document.createElement('div');
+      bottom.className='card-label bottom';
+      bottom.textContent=cardCopy[id].description;
+
+      card.appendChild(top);
+      card.appendChild(bottom);
+
+      card.setAttribute('aria-label', `${cardCopy[id].title}. ${cardCopy[id].description}`);
+      card.setAttribute('tabindex', idx===0 ? '0' : '-1');
+
+      card.style.setProperty('--accent', accentPalette[idx] || '#006AFF');
+    });
+
+    /* roving tabindex + keyboard nav */
+    const cards = Array.from(document.querySelectorAll('.carousel-card'));
+    function setTab(idx){
+      cards.forEach((c,i)=>c.setAttribute('tabindex', i===idx ? '0':'-1'));
+    }
+    carousel.addEventListener('keydown', (e)=>{
+      const cur = document.activeElement;
+      const i = Math.max(0, cards.indexOf(cur));
+      if(e.key==='ArrowRight'){ e.preventDefault(); const n=Math.min(cards.length-1,i+1); setTab(n); cards[n].focus(); cards[n].scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'}); }
+      if(e.key==='ArrowLeft'){ e.preventDefault(); const n=Math.max(0,i-1); setTab(n); cards[n].focus(); cards[n].scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'}); }
+      if(e.key==='Home'){ e.preventDefault(); setTab(0); cards[0].focus(); cards[0].scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'}); }
+      if(e.key==='End'){ e.preventDefault(); setTab(cards.length-1); const n=cards.length-1; cards[n].focus(); cards[n].scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'}); }
+      if(e.key==='Enter' || e.key===' '){ e.preventDefault(); cur.click && cur.click(); }
+    });
+
+    /* binary rain on card 5 with IO control */
+    document.querySelectorAll('#card5 .binary').forEach(c=>{
+      const ctx=c.getContext('2d');let w,h,density,chars=[],rafId=0,active=false,last=0;const FPS=30,STEP=1000/FPS;
+      function resize(){w=c.width=c.offsetWidth;h=c.height=c.offsetHeight;density=Math.floor(w/18);chars=[];
+        for(let i=0;i<density;i++){chars.push({x:Math.random()*w,y:Math.random()*h,speed:0.15+Math.random()*0.35,char:Math.random()<0.5?'0':'1',alpha:0.3+Math.random()*0.4,size:10+Math.random()*10})}}
+      function loop(ts){
+        if(!active){rafId=0;return;}
+        if(ts-last>=STEP){
+          last=ts;
+          ctx.clearRect(0,0,w,h);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';
+          chars.forEach(p=>{ctx.globalAlpha=p.alpha;ctx.font=`${p.size}px monospace`;ctx.fillText(p.char,p.x,p.y);
+            p.y+=p.speed;p.alpha+=Math.sin(performance.now()*0.0004+p.x)*0.003;if(p.y>h+20){p.y=-20;p.x=Math.random()*w}});
+        }
+        rafId=requestAnimationFrame(loop);
+      }
+      resize();window.addEventListener('resize',resize,{passive:true});
+      const io=new IntersectionObserver(([entry])=>{
+        active=entry.isIntersecting;
+        if(active && !rafId) rafId=requestAnimationFrame(loop);
+      }, {root:carousel, threshold:0.1});
+      io.observe(c);
+    });
+
+    /* pause Lottie when not visible */
+    document.querySelectorAll('dotlottie-wc').forEach(el=>{
+      const io=new IntersectionObserver(([entry])=>{
+        if(entry.isIntersecting){ try{ el.play && el.play(); }catch(e){} }
+        else{ try{ el.pause && el.pause(); }catch(e){} }
+      }, {root:carousel, threshold:0.2});
+      io.observe(el);
+    });
+  </script>
+</body>
+</html>

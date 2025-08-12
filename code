@@ -273,7 +273,11 @@
       <div id="carousel" role="listbox" aria-label="Feature cards">
         <div class="carousel-card busy" id="card1" role="button" aria-roledescription="card"></div>
         <div class="carousel-card busy" id="card2" role="button" aria-roledescription="card"></div>
-        <div class="carousel-card busy" id="card3" role="button" aria-roledescription="card"><div class="gradient"></div></div>
+        <div class="carousel-card" id="card3" role="button" aria-roledescription="card">
+          <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.6.2/dist/dotlottie-wc.js" type="module"></script>
+          <dotlottie-wc src="https://lottie.host/22258e04-e4f6-411b-82eb-adeeffb35b9d/lMJuPGW52j.lottie" style="width: 300px;height: 300px" speed="1" autoplay loop></dotlottie-wc>
+          <div class="gradient"></div>
+        </div>
 
         <div class="carousel-card" id="card4" role="button" aria-roledescription="card">
           <div class="card-effect">
@@ -290,7 +294,10 @@
           </div>
         </div>
 
-        <div class="carousel-card" id="card6" role="button" aria-roledescription="card"></div>
+        <div class="carousel-card" id="card6" role="button" aria-roledescription="card">
+          <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.6.2/dist/dotlottie-wc.js" type="module"></script>
+          <dotlottie-wc src="https://lottie.host/e2b9881f-e9cd-4243-9670-7c05d0568aa3/24lu015woR.lottie" style="width: 300px;height: 300px" speed="1" autoplay loop></dotlottie-wc>
+        </div>
       </div>
     </div>
 
